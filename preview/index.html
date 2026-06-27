@@ -1,0 +1,317 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Aurora · Angular 22 — Live Preview</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<style>
+/* === Aurora design system (plain CSS twin of src/styles.scss) ============ */
+@property --angle { syntax:'<angle>'; initial-value:0deg; inherits:false; }
+:root{
+  --bg-0:#060814;
+  --surface-glass:hsl(222 47% 14% / .55);
+  --surface-glass-2:hsl(222 40% 18% / .45);
+  --stroke:hsl(225 40% 70% / .14);
+  --stroke-strong:hsl(225 60% 80% / .28);
+  --text-0:#f3f6ff; --text-1:#c2cae6; --text-2:#8a93b8;
+  --aurora-1:#5eead4; --aurora-2:#818cf8; --aurora-3:#c084fc; --aurora-4:#f472b6; --aurora-5:#38bdf8;
+  --good:#34d399; --warn:#fbbf24; --bad:#fb7185;
+  --radius:22px; --radius-sm:14px;
+  --shadow-lg:0 30px 80px -30px hsl(245 80% 4% / .9);
+  --ease:cubic-bezier(.22,1,.36,1);
+  --font-display:'Sora',system-ui,sans-serif; --font-body:'Inter',system-ui,sans-serif; --font-mono:'JetBrains Mono',ui-monospace,monospace;
+  color-scheme:dark;
+}
+*,*::before,*::after{box-sizing:border-box}*{margin:0}
+html{scroll-behavior:smooth}
+body{font-family:var(--font-body);color:var(--text-1);background:var(--bg-0);-webkit-font-smoothing:antialiased;min-height:100vh;overflow-x:hidden}
+body::before,body::after{content:'';position:fixed;inset:-25%;z-index:-2;pointer-events:none;filter:blur(80px) saturate(140%);opacity:.55}
+body::before{background:radial-gradient(40% 50% at 18% 12%,var(--aurora-1),transparent 60%),radial-gradient(45% 55% at 82% 18%,var(--aurora-3),transparent 60%),radial-gradient(50% 50% at 50% 92%,var(--aurora-2),transparent 60%);animation:drift 22s var(--ease) infinite alternate}
+body::after{background:radial-gradient(35% 40% at 70% 65%,var(--aurora-5),transparent 60%),radial-gradient(30% 45% at 25% 75%,var(--aurora-4),transparent 60%);animation:drift 28s var(--ease) infinite alternate-reverse}
+@keyframes drift{to{transform:translate3d(4%,-3%,0) rotate(8deg) scale(1.12)}}
+h1,h2,h3,h4{font-family:var(--font-display);color:var(--text-0);line-height:1.05;letter-spacing:-.02em}
+.gradient-text{background:linear-gradient(100deg,var(--aurora-1),var(--aurora-2) 40%,var(--aurora-3) 70%,var(--aurora-4));-webkit-background-clip:text;background-clip:text;color:transparent}
+.glass{position:relative;background:linear-gradient(160deg,var(--surface-glass),var(--surface-glass-2));backdrop-filter:blur(22px) saturate(140%);-webkit-backdrop-filter:blur(22px) saturate(140%);border-radius:var(--radius);border:1px solid var(--stroke);box-shadow:var(--shadow-lg);transition:transform .5s var(--ease),border-color .5s var(--ease)}
+.glass::before{content:'';position:absolute;inset:0;border-radius:inherit;padding:1px;background:conic-gradient(from var(--angle),transparent 0deg,var(--aurora-2) 60deg,var(--aurora-3) 130deg,transparent 200deg,transparent 360deg);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);mask-composite:exclude;opacity:0;transition:opacity .5s var(--ease)}
+.glass:hover{transform:translateY(-4px);border-color:var(--stroke-strong)}
+.glass:hover::before{opacity:1;animation:spin 6s linear infinite}
+@keyframes spin{to{--angle:360deg}}
+.btn{font-family:var(--font-body);font-weight:600;font-size:.9rem;color:var(--text-0);border:1px solid var(--stroke-strong);background:hsl(222 40% 20% / .6);padding:.6rem 1.1rem;border-radius:999px;cursor:pointer;transition:transform .25s var(--ease),box-shadow .25s var(--ease),background .25s var(--ease)}
+.btn:hover{transform:translateY(-2px);background:hsl(222 40% 26% / .7)}
+.btn:active{transform:translateY(0) scale(.98)}
+.btn:disabled{opacity:.4;cursor:not-allowed;transform:none}
+.btn--primary{border:none;background:linear-gradient(100deg,var(--aurora-2),var(--aurora-3));box-shadow:0 12px 30px -12px var(--aurora-3)}
+.badge{display:inline-flex;align-items:center;gap:.4rem;font-family:var(--font-mono);font-size:.72rem;padding:.28rem .65rem;border-radius:999px;border:1px solid var(--stroke);color:var(--text-1);background:hsl(222 40% 16% / .6);white-space:nowrap}
+.badge .dot{width:7px;height:7px;border-radius:50%;background:var(--good);box-shadow:0 0 0 4px hsl(152 70% 50% / .18)}
+.badge--stable{color:var(--good);border-color:hsl(152 70% 50% / .4)}
+.field{display:grid;gap:.4rem}
+.field label{font-size:.78rem;color:var(--text-2);font-weight:500}
+.input{width:100%;font:inherit;color:var(--text-0);background:hsl(222 45% 9% / .7);border:1px solid var(--stroke);border-radius:var(--radius-sm);padding:.7rem .9rem;transition:border-color .25s var(--ease),box-shadow .25s var(--ease)}
+.input::placeholder{color:var(--text-2)}
+.input:focus{outline:none;border-color:var(--aurora-2);box-shadow:0 0 0 4px hsl(239 84% 67% / .18)}
+.input.is-invalid{border-color:var(--bad);box-shadow:0 0 0 4px hsl(351 95% 71% / .16)}
+.muted{color:var(--text-2)}.mono{font-family:var(--font-mono)}.good{color:var(--good)}
+.flash{animation:flash .7s var(--ease)}
+@keyframes flash{0%{background:hsl(239 84% 67% / .35);box-shadow:0 0 0 4px hsl(239 84% 67% / .25)}100%{background:hsl(222 45% 9% / .7);box-shadow:0 0 0 0 transparent}}
+
+/* === Layout ============================================================== */
+.shell{max-width:1180px;margin:0 auto;padding:clamp(2rem,5vw,4.5rem) clamp(1rem,4vw,2.5rem) 4rem}
+.hero{text-align:center;max-width:760px;margin:0 auto clamp(2.5rem,6vw,4rem)}
+.hero__eyebrow{display:inline-flex;align-items:center;gap:.5rem;font-family:var(--font-mono);font-size:.76rem;color:var(--text-1);padding:.4rem .9rem;border-radius:999px;border:1px solid var(--stroke);background:hsl(222 40% 14% / .5);backdrop-filter:blur(10px)}
+.hero__eyebrow .dot{width:7px;height:7px;border-radius:50%;background:var(--good);box-shadow:0 0 0 4px hsl(152 70% 50% / .2)}
+.hero__title{font-size:clamp(2.4rem,7vw,4.2rem);font-weight:800;margin:1.3rem 0 1rem}
+.hero__lede{font-size:clamp(1rem,2.2vw,1.15rem);color:var(--text-1);line-height:1.6;max-width:620px;margin:0 auto 1.6rem}
+.hero__chips{display:flex;gap:.5rem;justify-content:center;flex-wrap:wrap}
+.bento{display:grid;grid-template-columns:repeat(6,1fr);gap:clamp(1rem,2vw,1.4rem)}
+.cell{grid-column:span 3}.cell--tall{grid-column:span 3;grid-row:span 2}.cell--wide{grid-column:span 6}
+@media (max-width:880px){.bento{grid-template-columns:1fr}.cell,.cell--tall,.cell--wide{grid-column:span 1;grid-row:auto}}
+.foot{display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap;margin-top:3rem;padding-top:1.5rem;border-top:1px solid var(--stroke);font-size:.76rem}
+
+/* === Panel chrome ======================================================== */
+.panel{padding:1.4rem 1.5rem 1.6rem;height:100%;display:grid;grid-template-rows:auto 1fr;gap:1.2rem}
+.panel__head{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:1rem}
+.panel__index{display:grid;place-items:center;width:42px;height:42px;border-radius:12px;font-weight:600;color:var(--text-0);font-family:var(--font-mono);background:linear-gradient(150deg,var(--aurora-2),var(--aurora-3));box-shadow:0 10px 24px -12px var(--aurora-3)}
+.panel__titles h3{font-size:1.12rem}.panel__titles p{font-size:.82rem;margin-top:.15rem}
+
+/* === Feature-specific ==================================================== */
+.sf{display:grid;gap:1.1rem}
+.hint{font-family:var(--font-mono);font-size:.72rem;color:var(--text-2)}.hint.err{color:var(--bad)}
+.sf__status{display:flex;align-items:center;justify-content:space-between;gap:.75rem;padding-top:.3rem;border-top:1px solid var(--stroke)}.sf__status .mono{font-size:.74rem}
+.zl{display:grid;grid-template-columns:auto 1fr;gap:1.5rem;align-items:center}
+.ring{--p:0;width:132px;height:132px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--aurora-1) calc(var(--p)*1%),hsl(222 45% 14% / .9) 0);transition:background .5s var(--ease)}
+.ring__inner{width:104px;height:104px;border-radius:50%;background:hsl(228 50% 7% / .95);display:grid;place-items:center;gap:.1rem;border:1px solid var(--stroke)}
+.ring__num{font-family:var(--font-display);font-size:2rem;font-weight:700;color:var(--text-0)}.ring__lbl{font-size:.62rem;color:var(--text-2)}
+.stack{display:grid;gap:1rem}.row{display:flex;align-items:center;gap:.75rem;flex-wrap:wrap}
+.kv{display:flex;align-items:center;justify-content:space-between;border-bottom:1px dashed var(--stroke);padding-bottom:.4rem;font-size:.82rem}.kv b{color:var(--text-0);font-weight:500;font-family:var(--font-mono)}
+.sl__list{display:grid;gap:.6rem;margin-bottom:1rem}
+.uc{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:.8rem;padding:.7rem .85rem;border-radius:14px;background:hsl(222 45% 12% / .6);border:1px solid var(--stroke);transition:transform .35s var(--ease),border-color .35s var(--ease)}
+.uc:hover{transform:translateX(4px);border-color:var(--stroke-strong)}
+.uc__avatar{width:40px;height:40px;border-radius:11px;display:grid;place-items:center;font-family:var(--font-display);font-weight:700;font-size:.85rem;color:#07121f;background:linear-gradient(150deg,hsl(var(--h) 90% 72%),hsl(calc(var(--h) + 40) 90% 66%))}
+.uc__body{display:grid;line-height:1.25}.uc__body strong{color:var(--text-0);font-size:.92rem}.uc__body .muted{font-size:.76rem}
+.uc__pulse{width:8px;height:8px;border-radius:50%;background:var(--good);animation:pulse 2.4s var(--ease) infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 hsl(152 70% 50% / .5)}70%{box-shadow:0 0 0 8px hsl(152 70% 50% / 0)}100%{box-shadow:0 0 0 0 hsl(152 70% 50% / 0)}}
+.db{display:grid;gap:1.1rem}.db__wires{display:grid;gap:.55rem}
+.wire{display:grid;grid-template-columns:130px 1fr;align-items:center;gap:.8rem;padding:.55rem .8rem;border-radius:12px;background:hsl(222 45% 10% / .6);border:1px solid var(--stroke)}
+.wire--out{border-color:hsl(168 70% 55% / .35)}.wire__lbl{font-size:.72rem;color:var(--text-2)}
+.wire__val{font-size:.86rem;color:var(--text-0);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-family:var(--font-mono)}
+.wire__val.settled{color:var(--aurora-1)}.wire__val.pending{color:var(--warn);opacity:.7}
+.db__meta{display:flex;align-items:center;justify-content:space-between;gap:.75rem}.db__meta .mono{font-size:.74rem}
+.rs{display:grid;gap:1rem}.rs__controls{display:flex;align-items:center;justify-content:center;gap:.8rem}
+.rs__id{min-width:110px;text-align:center;color:var(--aurora-1);font-size:.86rem;font-family:var(--font-mono)}
+.rs__panel{min-height:138px;border-radius:14px;border:1px solid var(--stroke);background:hsl(222 45% 10% / .55);padding:1.1rem 1.2rem;display:grid;align-content:center}
+.rs__data h4{font-family:var(--font-display);color:var(--text-0);font-size:1.15rem;margin-bottom:.1rem}
+.rs__catch{margin:.7rem 0;color:var(--text-1);font-style:italic;font-size:.9rem}
+.rs__skeleton{display:grid;gap:.6rem}
+.sk{height:14px;border-radius:7px;background:linear-gradient(100deg,hsl(222 40% 18% / .6) 30%,hsl(222 40% 28% / .8) 50%,hsl(222 40% 18% / .6) 70%);background-size:220% 100%;animation:shimmer 1.3s linear infinite}
+.sk--lg{height:22px;width:60%}.sk--sm{width:40%}
+@keyframes shimmer{to{background-position:-220% 0}}
+.rs__states{display:flex;gap:.5rem;justify-content:center}
+.chip{font-family:var(--font-mono);font-size:.72rem;padding:.3rem .7rem;border-radius:999px;border:1px solid var(--stroke);color:var(--text-2);transition:all .3s var(--ease)}
+.chip.on{color:var(--text-0);border-color:var(--aurora-1);background:hsl(168 70% 50% / .14);box-shadow:0 0 0 3px hsl(168 70% 50% / .1)}
+.previewbar{position:fixed;top:0;left:0;right:0;z-index:10;display:flex;align-items:center;justify-content:center;gap:.5rem;font-family:var(--font-mono);font-size:.7rem;color:var(--text-2);padding:.45rem;background:hsl(228 50% 6% / .7);border-bottom:1px solid var(--stroke);backdrop-filter:blur(10px)}
+</style>
+</head>
+<body>
+<div class="previewbar">live preview · vanilla-JS twin of the Angular 22 app in <span class="mono" style="color:var(--aurora-1)">/src</span></div>
+<main class="shell">
+  <header class="hero">
+    <span class="hero__eyebrow"><span class="dot"></span>Angular 22 · the experimental tags came off</span>
+    <h1 class="hero__title">The new way is just <span class="gradient-text">the way</span>.</h1>
+    <p class="hero__lede">Signals, zoneless change detection, Signal Forms and the Resource APIs are no longer previews — they’re the default path. Five features that change your day-to-day, each one live below.</p>
+    <div class="hero__chips">
+      <span class="badge">Signal Forms</span><span class="badge">Zoneless</span><span class="badge">Selectorless</span><span class="badge">debounced()</span><span class="badge">httpResource</span>
+    </div>
+  </header>
+
+  <section class="bento">
+    <!-- 01 Signal Forms -->
+    <div class="cell cell--tall">
+      <article class="glass panel">
+        <header class="panel__head"><div class="panel__index">01</div><div class="panel__titles"><h3>Signal Forms</h3><p class="muted">Fine-grained updates — touch one field, only it reacts.</p></div><span class="badge badge--stable"><span class="dot"></span>Stable in v22</span></header>
+        <div class="sf">
+          <div class="field"><label for="sf-name">Display name</label><input id="sf-name" class="input" value="Ada Lovelace" /><small id="sf-name-h" class="hint">renders: 0</small></div>
+          <div class="field"><label for="sf-email">Email</label><input id="sf-email" class="input" value="ada@analytical.engine" /><small id="sf-email-h" class="hint">renders: 0</small></div>
+          <div class="sf__status"><span id="sf-valid" class="badge badge--stable"><span class="dot"></span>form valid</span><span id="sf-total" class="muted mono">0 field reactions total</span></div>
+        </div>
+      </article>
+    </div>
+
+    <!-- 02 Zoneless -->
+    <div class="cell">
+      <article class="glass panel">
+        <header class="panel__head"><div class="panel__index">02</div><div class="panel__titles"><h3>Zoneless change detection</h3><p class="muted">No Zone.js. Signals drive the scheduler; OnPush by default.</p></div><span class="badge badge--stable"><span class="dot"></span>Default</span></header>
+        <div class="zl">
+          <div class="ring" id="zl-ring" style="--p:0"><div class="ring__inner"><span class="ring__num" id="zl-count">0</span><span class="ring__lbl">signal value</span></div></div>
+          <div class="stack">
+            <div class="kv"><span class="muted mono">scheduled ticks</span><b id="zl-ticks">0</b></div>
+            <div class="kv"><span class="muted mono">wasted re-renders</span><b class="good">0</b></div>
+            <div class="row"><button class="btn btn--primary" id="zl-inc">signal.update()</button><button class="btn" id="zl-noop">setTimeout · no tick</button></div>
+          </div>
+        </div>
+      </article>
+    </div>
+
+    <!-- 04 debounced -->
+    <div class="cell">
+      <article class="glass panel">
+        <header class="panel__head"><div class="panel__index">04</div><div class="panel__titles"><h3>debounced()</h3><p class="muted">A signal helper for the search box — RxJS no longer required.</p></div><span class="badge badge--stable"><span class="dot"></span>New in v22</span></header>
+        <div class="db">
+          <div class="field"><label for="db-q">Search the docs</label><input id="db-q" class="input" value="signal forms" autocomplete="off" placeholder="type quickly…" /></div>
+          <div class="db__wires">
+            <div class="wire"><span class="wire__lbl">query()</span><span class="wire__val" id="db-raw">signal forms</span></div>
+            <div class="wire wire--out"><span class="wire__lbl">debounced(300)</span><span class="wire__val settled" id="db-out">signal forms</span></div>
+          </div>
+          <div class="db__meta"><span class="badge"><span class="dot"></span><span id="db-fired">0</span> searches fired</span><span class="muted mono"><span id="db-keys">0</span> keystrokes</span></div>
+        </div>
+      </article>
+    </div>
+
+    <!-- 03 Selectorless -->
+    <div class="cell">
+      <article class="glass panel">
+        <header class="panel__head"><div class="panel__index">03</div><div class="panel__titles"><h3>Selectorless components</h3><p class="muted">Reference the class — &lt;UserCard /&gt; — not a selector string.</p></div><span class="badge badge--stable"><span class="dot"></span>Stable in v22</span></header>
+        <div>
+          <div class="sl__list" id="sl-list"></div>
+          <button class="btn" id="sl-shuffle">re-assign roles</button>
+        </div>
+      </article>
+    </div>
+
+    <!-- 05 Resource -->
+    <div class="cell cell--wide">
+      <article class="glass panel">
+        <header class="panel__head"><div class="panel__index">05</div><div class="panel__titles"><h3>Resource APIs</h3><p class="muted">httpResource — value / isLoading / error, refires on signal change.</p></div><span class="badge badge--stable"><span class="dot"></span>Stable in v22</span></header>
+        <div class="rs">
+          <div class="rs__controls"><button class="btn" id="rs-prev">‹</button><span class="rs__id" id="rs-id">/users/1</span><button class="btn" id="rs-next">›</button></div>
+          <div class="rs__panel" id="rs-panel"></div>
+          <div class="rs__states"><span class="chip" id="rs-loading">isLoading</span><span class="chip" id="rs-error">error</span><span class="chip" id="rs-value">value</span></div>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <footer class="foot"><span class="muted mono">Aurora · zoneless · OnPush · Vitest-ready</span><span class="muted mono">Backward compatible — migrate at your own pace.</span></footer>
+</main>
+
+<script type="module">
+/* The Angular app uses signals; this twin uses the same mental model with
+   tiny vanilla helpers so the preview behaves identically. */
+
+/* ---- 01 Signal Forms: fine-grained per-field reactivity ---------------- */
+(() => {
+  let nameR = 0, emailR = 0;
+  const name = document.getElementById('sf-name');
+  const email = document.getElementById('sf-email');
+  const nameH = document.getElementById('sf-name-h');
+  const emailH = document.getElementById('sf-email-h');
+  const total = document.getElementById('sf-total');
+  const validBadge = document.getElementById('sf-valid');
+  const okEmail = v => /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v);
+  function paint() {
+    const nErr = name.value.trim().length < 2 ? 'at least 2 characters' : '';
+    const eErr = okEmail(email.value) ? '' : 'enter a valid email';
+    name.classList.toggle('is-invalid', !!nErr);
+    email.classList.toggle('is-invalid', !!eErr);
+    nameH.textContent = nErr || ('renders: ' + nameR);
+    nameH.classList.toggle('err', !!nErr);
+    emailH.textContent = eErr || ('renders: ' + emailR);
+    emailH.classList.toggle('err', !!eErr);
+    total.textContent = (nameR + emailR) + ' field reactions total';
+    const valid = !nErr && !eErr;
+    validBadge.innerHTML = '<span class="dot" style="background:' + (valid ? '' : 'var(--bad)') + '"></span>form ' + (valid ? 'valid' : 'invalid');
+  }
+  name.addEventListener('input', () => { nameR++; name.classList.add('flash'); setTimeout(() => name.classList.remove('flash'), 700); paint(); });
+  email.addEventListener('input', () => { emailR++; email.classList.add('flash'); setTimeout(() => email.classList.remove('flash'), 700); paint(); });
+  paint();
+})();
+
+/* ---- 02 Zoneless: only a signal write schedules a tick ----------------- */
+(() => {
+  let count = 0, ticks = 0;
+  const ring = document.getElementById('zl-ring');
+  const cEl = document.getElementById('zl-count');
+  const tEl = document.getElementById('zl-ticks');
+  document.getElementById('zl-inc').addEventListener('click', () => {
+    count++; ticks++;
+    cEl.textContent = count; tEl.textContent = ticks;
+    ring.style.setProperty('--p', (count % 20) * 5);
+  });
+  document.getElementById('zl-noop').addEventListener('click', () => {
+    // setTimeout touches no signal → zoneless schedules nothing. (counters frozen)
+    setTimeout(() => {}, 0);
+  });
+})();
+
+/* ---- 03 Selectorless: render UserCard "components" --------------------- */
+(() => {
+  const roles = ['Signals Architect','Zoneless Wrangler','Resource Plumber','Forms Whisperer'];
+  let team = [
+    { name:'Ada Lovelace', role:'Signals Architect', initials:'AL', hue:168 },
+    { name:'Grace Hopper', role:'Zoneless Wrangler', initials:'GH', hue:255 },
+    { name:'Alan Turing', role:'Resource Plumber', initials:'AT', hue:286 },
+  ];
+  const list = document.getElementById('sl-list');
+  const UserCard = u => `<div class="uc"><div class="uc__avatar" style="--h:${u.hue}">${u.initials}</div><div class="uc__body"><strong>${u.name}</strong><span class="muted">${u.role}</span></div><span class="uc__pulse"></span></div>`;
+  const render = () => list.innerHTML = team.map(UserCard).join('');
+  document.getElementById('sl-shuffle').addEventListener('click', () => {
+    team = team.map(u => ({ ...u, role: roles[Math.floor(Math.random()*roles.length)] }));
+    render();
+  });
+  render();
+})();
+
+/* ---- 04 debounced(): settles 300ms after the last keystroke ------------ */
+(() => {
+  let keys = 0, fired = 0, timer;
+  const q = document.getElementById('db-q');
+  const raw = document.getElementById('db-raw');
+  const out = document.getElementById('db-out');
+  const firedEl = document.getElementById('db-fired');
+  const keysEl = document.getElementById('db-keys');
+  q.addEventListener('input', () => {
+    keys++; keysEl.textContent = keys;
+    raw.textContent = q.value || '∅';
+    out.classList.add('pending');
+    clearTimeout(timer);
+    timer = setTimeout(() => {
+      out.textContent = q.value || '∅';
+      out.classList.remove('pending');
+      fired++; firedEl.textContent = fired;
+    }, 300);
+  });
+})();
+
+/* ---- 05 httpResource: value / isLoading / error, refires on signal ----- */
+(() => {
+  let userId = 1;
+  const idEl = document.getElementById('rs-id');
+  const panel = document.getElementById('rs-panel');
+  const cL = document.getElementById('rs-loading');
+  const cE = document.getElementById('rs-error');
+  const cV = document.getElementById('rs-value');
+  const setChips = s => { cL.classList.toggle('on', s==='loading'); cE.classList.toggle('on', s==='error'); cV.classList.toggle('on', s==='ready'); };
+  const skeleton = `<div class="rs__skeleton"><div class="sk sk--lg"></div><div class="sk"></div><div class="sk sk--sm"></div></div>`;
+  async function load() {
+    idEl.textContent = '/users/' + userId;
+    panel.innerHTML = skeleton; setChips('loading');
+    try {
+      const res = await fetch('https://jsonplaceholder.typicode.com/users/' + userId);
+      if (!res.ok) throw new Error('http ' + res.status);
+      const u = await res.json();
+      panel.innerHTML = `<div class="rs__data"><h4>${u.name}</h4><span class="muted mono">${u.email}</span><p class="rs__catch">“${u.company.catchPhrase}”</p><span class="badge badge--stable"><span class="dot"></span>${u.company.name}</span></div>`;
+      setChips('ready');
+    } catch {
+      panel.innerHTML = `<div class="rs__data" style="color:var(--bad)"><strong>Request failed</strong><br><span class="muted mono">user.error() is populated (offline?)</span></div>`;
+      setChips('error');
+    }
+  }
+  document.getElementById('rs-next').addEventListener('click', () => { userId = Math.min(10, userId+1); load(); });
+  document.getElementById('rs-prev').addEventListener('click', () => { userId = Math.max(1, userId-1); load(); });
+  load();
+})();
+</script>
+</body>
+</html>

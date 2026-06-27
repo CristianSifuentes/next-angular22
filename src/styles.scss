@@ -1,0 +1,346 @@
+/* ============================================================================
+   Aurora · Design System
+   Advanced CSS: @property-driven animated gradients, conic gradient borders,
+   backdrop-filter glassmorphism, CSS Grid bento layout, container queries.
+   ========================================================================== */
+
+/* ---- Animatable custom properties (typed via @property) ------------------ */
+@property --angle {
+  syntax: '<angle>';
+  initial-value: 0deg;
+  inherits: false;
+}
+@property --aurora-shift {
+  syntax: '<percentage>';
+  initial-value: 0%;
+  inherits: false;
+}
+
+:root {
+  /* Palette — aurora borealis over a deep space night */
+  --bg-0: #060814;
+  --bg-1: #0a0e22;
+  --surface: 222 47% 11%;
+  --surface-glass: hsl(222 47% 14% / 0.55);
+  --surface-glass-2: hsl(222 40% 18% / 0.45);
+  --stroke: hsl(225 40% 70% / 0.14);
+  --stroke-strong: hsl(225 60% 80% / 0.28);
+
+  --text-0: #f3f6ff;
+  --text-1: #c2cae6;
+  --text-2: #8a93b8;
+
+  /* Brand gradient stops */
+  --aurora-1: #5eead4; /* teal   */
+  --aurora-2: #818cf8; /* indigo */
+  --aurora-3: #c084fc; /* violet */
+  --aurora-4: #f472b6; /* pink   */
+  --aurora-5: #38bdf8; /* sky    */
+
+  --good: #34d399;
+  --warn: #fbbf24;
+  --bad: #fb7185;
+
+  --radius: 22px;
+  --radius-sm: 14px;
+  --shadow-lg: 0 30px 80px -30px hsl(245 80% 4% / 0.9);
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+  --font-display: 'Sora', system-ui, sans-serif;
+  --font-body: 'Inter', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+
+  color-scheme: dark;
+}
+
+/* ---- Reset --------------------------------------------------------------- */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+* {
+  margin: 0;
+}
+html {
+  scroll-behavior: smooth;
+}
+body {
+  font-family: var(--font-body);
+  color: var(--text-1);
+  background: var(--bg-0);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+.boot {
+  display: grid;
+  place-items: center;
+  min-height: 100vh;
+  color: var(--text-2);
+  font-family: var(--font-mono);
+}
+
+/* ---- Animated aurora backdrop ------------------------------------------- */
+body::before,
+body::after {
+  content: '';
+  position: fixed;
+  inset: -25%;
+  z-index: -2;
+  pointer-events: none;
+  filter: blur(80px) saturate(140%);
+  opacity: 0.55;
+}
+body::before {
+  background:
+    radial-gradient(40% 50% at 18% 12%, var(--aurora-1), transparent 60%),
+    radial-gradient(45% 55% at 82% 18%, var(--aurora-3), transparent 60%),
+    radial-gradient(50% 50% at 50% 92%, var(--aurora-2), transparent 60%);
+  animation: drift 22s var(--ease) infinite alternate;
+}
+body::after {
+  background:
+    radial-gradient(35% 40% at 70% 65%, var(--aurora-5), transparent 60%),
+    radial-gradient(30% 45% at 25% 75%, var(--aurora-4), transparent 60%);
+  animation: drift 28s var(--ease) infinite alternate-reverse;
+}
+@keyframes drift {
+  to {
+    transform: translate3d(4%, -3%, 0) rotate(8deg) scale(1.12);
+  }
+}
+
+/* ---- Typography ---------------------------------------------------------- */
+h1,
+h2,
+h3 {
+  font-family: var(--font-display);
+  color: var(--text-0);
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+}
+.gradient-text {
+  background: linear-gradient(
+    100deg,
+    var(--aurora-1),
+    var(--aurora-2) 40%,
+    var(--aurora-3) 70%,
+    var(--aurora-4)
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* ---- Glass card with animated conic gradient border ---------------------- */
+.glass {
+  position: relative;
+  background: linear-gradient(
+    160deg,
+    var(--surface-glass),
+    var(--surface-glass-2)
+  );
+  backdrop-filter: blur(22px) saturate(140%);
+  -webkit-backdrop-filter: blur(22px) saturate(140%);
+  border-radius: var(--radius);
+  border: 1px solid var(--stroke);
+  box-shadow: var(--shadow-lg);
+  transition:
+    transform 0.5s var(--ease),
+    border-color 0.5s var(--ease);
+}
+.glass::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  background: conic-gradient(
+    from var(--angle),
+    transparent 0deg,
+    var(--aurora-2) 60deg,
+    var(--aurora-3) 130deg,
+    transparent 200deg,
+    transparent 360deg
+  );
+  /* Mask reveals only the 1px ring */
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  opacity: 0;
+  transition: opacity 0.5s var(--ease);
+}
+.glass:hover {
+  transform: translateY(-4px);
+  border-color: var(--stroke-strong);
+}
+.glass:hover::before {
+  opacity: 1;
+  animation: spin 6s linear infinite;
+}
+@keyframes spin {
+  to {
+    --angle: 360deg;
+  }
+}
+
+/* ---- Buttons ------------------------------------------------------------- */
+.btn {
+  font-family: var(--font-body);
+  font-weight: 600;
+  font-size: 0.9rem;
+  color: var(--text-0);
+  border: 1px solid var(--stroke-strong);
+  background: hsl(222 40% 20% / 0.6);
+  padding: 0.6rem 1.1rem;
+  border-radius: 999px;
+  cursor: pointer;
+  transition:
+    transform 0.25s var(--ease),
+    box-shadow 0.25s var(--ease),
+    background 0.25s var(--ease);
+}
+.btn:hover {
+  transform: translateY(-2px);
+  background: hsl(222 40% 26% / 0.7);
+}
+.btn:active {
+  transform: translateY(0) scale(0.98);
+}
+.btn--primary {
+  border: none;
+  background: linear-gradient(100deg, var(--aurora-2), var(--aurora-3));
+  box-shadow: 0 12px 30px -12px var(--aurora-3);
+}
+.btn--primary:hover {
+  box-shadow: 0 18px 40px -12px var(--aurora-3);
+}
+
+/* ---- Badges -------------------------------------------------------------- */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.02em;
+  padding: 0.28rem 0.65rem;
+  border-radius: 999px;
+  border: 1px solid var(--stroke);
+  color: var(--text-1);
+  background: hsl(222 40% 16% / 0.6);
+  white-space: nowrap;
+}
+.badge .dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--good);
+  box-shadow: 0 0 0 4px hsl(152 70% 50% / 0.18);
+}
+.badge--stable {
+  color: var(--good);
+  border-color: hsl(152 70% 50% / 0.4);
+}
+
+/* ---- Form controls ------------------------------------------------------- */
+.field {
+  display: grid;
+  gap: 0.4rem;
+}
+.field label {
+  font-size: 0.78rem;
+  color: var(--text-2);
+  font-weight: 500;
+}
+.input {
+  width: 100%;
+  font: inherit;
+  color: var(--text-0);
+  background: hsl(222 45% 9% / 0.7);
+  border: 1px solid var(--stroke);
+  border-radius: var(--radius-sm);
+  padding: 0.7rem 0.9rem;
+  transition:
+    border-color 0.25s var(--ease),
+    box-shadow 0.25s var(--ease);
+}
+.input::placeholder {
+  color: var(--text-2);
+}
+.input:focus {
+  outline: none;
+  border-color: var(--aurora-2);
+  box-shadow: 0 0 0 4px hsl(239 84% 67% / 0.18);
+}
+.input.is-invalid {
+  border-color: var(--bad);
+  box-shadow: 0 0 0 4px hsl(351 95% 71% / 0.16);
+}
+
+/* ---- Code blocks --------------------------------------------------------- */
+.code {
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+  line-height: 1.6;
+  color: #d6deff;
+  background: hsl(228 50% 6% / 0.8);
+  border: 1px solid var(--stroke);
+  border-radius: var(--radius-sm);
+  padding: 1rem 1.1rem;
+  overflow-x: auto;
+  tab-size: 2;
+}
+.code .tok-key {
+  color: var(--aurora-3);
+}
+.code .tok-fn {
+  color: var(--aurora-1);
+}
+.code .tok-str {
+  color: #fda4af;
+}
+.code .tok-com {
+  color: var(--text-2);
+  font-style: italic;
+}
+
+/* ---- Flash highlight (used to visualise fine-grained reactivity) --------- */
+.flash {
+  animation: flash 0.7s var(--ease);
+}
+@keyframes flash {
+  0% {
+    background: hsl(239 84% 67% / 0.35);
+    box-shadow: 0 0 0 4px hsl(239 84% 67% / 0.25);
+  }
+  100% {
+    background: hsl(222 45% 9% / 0.7);
+    box-shadow: 0 0 0 0 transparent;
+  }
+}
+
+/* ---- Utilities ----------------------------------------------------------- */
+.stack {
+  display: grid;
+  gap: 1rem;
+}
+.row {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+.muted {
+  color: var(--text-2);
+}
+.mono {
+  font-family: var(--font-mono);
+}
