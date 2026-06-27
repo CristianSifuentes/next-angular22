@@ -1,5 +1,4 @@
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
-import { CommonModule } from '@angular/common';
 import { SignalFormComponent } from './features/signal-form.component';
 import { ZonelessComponent } from './features/zoneless.component';
 import { SelectorlessComponent } from './features/selectorless.component';
@@ -13,16 +12,6 @@ import { ResourceComponent } from './features/resource.component';
  * child is referenced as a class (<SignalFormComponent /> …), no selectors.
  */
 @Component({
-  selector: 'app-root',
-  standalone: true,
-  imports: [
-    CommonModule,
-    SignalFormComponent,
-    ZonelessComponent,
-    DebouncedComponent,
-    SelectorlessComponent,
-    ResourceComponent,
-  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <main class="shell">
@@ -47,19 +36,19 @@ import { ResourceComponent } from './features/resource.component';
 
       <section class="bento">
         <div class="bento__cell bento__cell--tall">
-          <app-signal-form></app-signal-form>
+          <SignalFormComponent />
         </div>
         <div class="bento__cell">
-          <app-zoneless></app-zoneless>
+          <ZonelessComponent />
         </div>
         <div class="bento__cell">
-          <app-debounced></app-debounced>
+          <DebouncedComponent />
         </div>
         <div class="bento__cell">
-          <app-selectorless></app-selectorless>
+          <SelectorlessComponent />
         </div>
         <div class="bento__cell bento__cell--wide">
-          <app-resource></app-resource>
+          <ResourceComponent />
         </div>
       </section>
 
