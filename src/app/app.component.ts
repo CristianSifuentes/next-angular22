@@ -12,7 +12,15 @@ import { ResourceComponent } from './features/resource.component';
  * child is referenced as a class (<SignalFormComponent /> …), no selectors.
  */
 @Component({
+  selector: 'app-root',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [
+    SignalFormComponent,
+    ZonelessComponent,
+    DebouncedComponent,
+    SelectorlessComponent,
+    ResourceComponent,
+  ],
   template: `
     <main class="shell">
       <header class="hero">
@@ -36,19 +44,19 @@ import { ResourceComponent } from './features/resource.component';
 
       <section class="bento">
         <div class="bento__cell bento__cell--tall">
-          <SignalFormComponent />
+          <app-signal-form />
         </div>
         <div class="bento__cell">
-          <ZonelessComponent />
+          <app-zoneless />
         </div>
         <div class="bento__cell">
-          <DebouncedComponent />
+          <app-debounced />
         </div>
         <div class="bento__cell">
-          <SelectorlessComponent />
+          <app-selectorless />
         </div>
         <div class="bento__cell bento__cell--wide">
-          <ResourceComponent />
+          <app-resource />
         </div>
       </section>
 

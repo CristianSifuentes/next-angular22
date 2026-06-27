@@ -18,9 +18,11 @@ import { FeaturePanel } from '../shared/feature-panel.component';
  *   });
  */
 @Component({
+  selector: 'app-zoneless',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [FeaturePanel],
   template: `
-    <FeaturePanel
+    <app-feature-panel
       index="02"
       title="Zoneless change detection"
       subtitle="No Zone.js. Signals drive the scheduler; OnPush by default."
@@ -54,7 +56,7 @@ import { FeaturePanel } from '../shared/feature-panel.component';
           </small>
         </div>
       </div>
-    </FeaturePanel>
+    </app-feature-panel>
   `,
   styles: [
     `

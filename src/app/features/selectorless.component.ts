@@ -10,10 +10,11 @@ import { User, UserCard } from './user-card.component';
  * autocomplete just work across the codebase.
  */
 @Component({
+  selector: 'app-selectorless',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  // Reference the imported classes directly in the template — no `imports` array.
+  imports: [FeaturePanel, UserCard],
   template: `
-    <FeaturePanel
+    <app-feature-panel
       index="03"
       title="Selectorless components"
       subtitle="Reference the class — &lt;UserCard /&gt; — not a selector string."
@@ -21,12 +22,12 @@ import { User, UserCard } from './user-card.component';
       <div class="sl">
         <div class="sl__list">
           @for (u of team(); track u.name) {
-            <UserCard [user]="u" />
+            <app-user-card [user]="u" />
           }
         </div>
         <button class="btn" (click)="shuffle()">re-assign roles</button>
       </div>
-    </FeaturePanel>
+    </app-feature-panel>
   `,
   styles: [
     `
