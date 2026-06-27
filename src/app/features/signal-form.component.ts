@@ -23,9 +23,12 @@ import { FeaturePanel } from '../shared/feature-panel.component';
  * field — only the field you touch ticks up.
  */
 @Component({
+  standalone: true,
+  selector: 'app-signal-form',
+  imports: [FeaturePanel],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <FeaturePanel
+    <feature-panel
       index="01"
       title="Signal Forms"
       subtitle="Fine-grained updates — touch one field, only it reacts."
@@ -69,7 +72,7 @@ import { FeaturePanel } from '../shared/feature-panel.component';
           <span class="muted mono">{{ totalRenders() }} field reactions total</span>
         </div>
       </div>
-    </FeaturePanel>
+    </feature-panel>
   `,
   styles: [
     `

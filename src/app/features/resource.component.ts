@@ -23,9 +23,12 @@ interface ApiUser {
  *   user.error()      → failure state
  */
 @Component({
+  standalone: true,
+  selector: 'app-resource',
+  imports: [FeaturePanel],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <FeaturePanel
+    <feature-panel
       index="05"
       title="Resource APIs"
       subtitle="httpResource — value / isLoading / error, refires on signal change."
@@ -65,7 +68,7 @@ interface ApiUser {
           <span class="chip" [class.on]="!user.isLoading() && !user.error()">value</span>
         </div>
       </div>
-    </FeaturePanel>
+    </feature-panel>
   `,
   styles: [
     `

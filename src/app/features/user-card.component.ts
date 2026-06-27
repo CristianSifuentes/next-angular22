@@ -15,6 +15,8 @@ export interface User {
  * and there is no selector string to collide or forget.
  */
 @Component({
+  standalone: true,
+  selector: 'user-card',
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="uc">

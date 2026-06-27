@@ -19,9 +19,12 @@ import { FeaturePanel } from '../shared/feature-panel.component';
  *   effect(() => search(debouncedQuery()));   // settles 300ms after last keypress
  */
 @Component({
+  standalone: true,
+  selector: 'app-debounced',
+  imports: [FeaturePanel],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <FeaturePanel
+    <feature-panel
       index="04"
       title="debounced()"
       subtitle="A signal helper for the search box — RxJS no longer required."
@@ -57,7 +60,7 @@ import { FeaturePanel } from '../shared/feature-panel.component';
           <span class="muted mono">{{ keystrokes() }} keystrokes</span>
         </div>
       </div>
-    </FeaturePanel>
+    </feature-panel>
   `,
   styles: [
     `

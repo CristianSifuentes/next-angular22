@@ -7,6 +7,8 @@ import { ChangeDetectionStrategy, Component, input } from '@angular/core';
  * directly in their template as <FeaturePanel …/> — no selector string.
  */
 @Component({
+  standalone: true,
+  selector: 'feature-panel',
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <article class="glass panel">
